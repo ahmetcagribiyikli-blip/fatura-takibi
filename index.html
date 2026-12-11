@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Fatura Takibi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Faturalar">
+<meta name="theme-color" content="#0d0d22">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--ink:#f2f1ff;--mute:#9a98c8;--accent:#6558f5;--ok:#22c55e;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:var(--f);color:var(--ink);background:#0d0d22;min-height:100vh;padding-top:env(safe-area-inset-top);-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 55% at 0% 0%,#312e9a 0%,transparent 60%),radial-gradient(90% 55% at 100% 100%,#5a1a78 0%,transparent 65%),#0d0d22}
+button{font-family:var(--f);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 20px 160px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:grid;place-items:center;box-shadow:0 6px 18px rgba(91,79,240,.4)}
+.logo svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+h1{margin:0;font-size:24px;font-weight:700}
+.gear{width:48px;height:48px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);display:grid;place-items:center}
+.gear svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{margin:0 0 18px;font-size:30px;font-weight:700}
+.warn{background:rgba(239,68,68,.18);color:#ffb3b3;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:15px;line-height:1.4}
+.month{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;margin-bottom:20px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 16px 22px;background:rgba(124,112,255,.22);font-weight:700;font-size:20px;color:#c9c5ff}
+.cnt{font-variant-numeric:tabular-nums;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:17px}
+.month.done .mh{background:rgba(34,197,94,.22);color:#b9f5cf}
+.month.done .cnt{background:rgba(34,197,94,.32)}
+.row{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.main{flex:1;min-width:0;display:flex;align-items:center;gap:16px;padding:15px 6px 15px 22px;background:none;border:0;color:inherit;text-align:left}
+.chk{width:40px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);display:grid;place-items:center;flex:none;transition:background .15s,border-color .15s}
+.chk svg{width:22px;height:22px;opacity:0;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.paid .chk{background:var(--ok);border-color:var(--ok)}
+.paid .chk svg{opacity:1}
+.paid .txt{opacity:.55}
+.txt{min-width:0}
+.nm{display:block;font-size:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.dots{width:56px;background:none;border:0;color:rgba(255,255,255,.45);display:grid;place-items:center}
+.dots svg{width:22px;height:22px;fill:currentColor}
+.none{padding:18px 22px;color:var(--mute);border-top:1px solid var(--line)}
+.empty{text-align:center;color:var(--mute);padding:70px 24px;line-height:1.55;font-size:17px}
+.bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:528px;margin:0 auto;height:78px;border-radius:39px;background:rgba(32,34,70,.72);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 10px;z-index:5}
+.tab{flex:1;background:none;border:0;color:var(--mute);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}
+.tab.on{color:#a9a3ff}
+.tab svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plus{width:66px;height:66px;border-radius:24px;border:0;background:linear-gradient(135deg,#5b4ff0,#7c3aed);display:grid;place-items:center;box-shadow:0 8px 24px rgba(91,79,240,.5);flex:none;margin:0 6px}
+.plus svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:560px;margin:0 auto;background:#1c1c3c;border:1px solid var(--line);border-radius:28px 28px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .25s ease}
+.sheet.on{transform:none}
+.sheet h3{margin:0 0 16px;font-size:21px}
+input.t{width:100%;font-family:var(--f);font-size:17px;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);-webkit-user-select:text;user-select:text}
+.seg{display:flex;background:rgba(255,255,255,.07);border-radius:14px;padding:4px;margin:14px 0}
+.seg button{flex:1;padding:12px;border:0;border-radius:11px;background:none;color:var(--mute);font-size:16px;font-weight:600}
+.seg button.on{background:var(--accent);color:#fff}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:16px;font-size:17px;font-weight:600;background:var(--accent);color:#fff;margin-top:10px}
+.btn.sec{background:rgba(255,255,255,.08);color:var(--ink)}
+.btn.bad{background:rgba(239,68,68,.18);color:#ff9a9a}
+.btn:disabled{opacity:.4}
+.note{color:var(--mute);font-size:14px;line-height:1.5;margin:8px 2px 4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <h1>Fatura Takibi</h1>
+    </div>
+    <button class="gear" data-a="gear" aria-label="Yedek ve ayarlar"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></button>
+  </div>
+  <div id="warn"></div>
+  <h2 id="title">Ödeme Planı</h2>
+  <div id="list"></div>
+</div>
+
+<nav class="bar" aria-label="Ana menü">
+  <button class="tab on" data-a="tab" data-v="plan" id="t-plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Plan</button>
+  <button class="plus" data-a="add" aria-label="Fatura ekle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tab" data-a="tab" data-v="past" id="t-past"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 2"/></svg>Geçmiş</button>
+</nav>
+
+<div class="ov" id="ov" data-a="close"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+(()=>{
+const KEY='fatura-takibi-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const DOTS='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+
+let S={bills:[],paid:{},skip:{}};
+try{
+  const r=localStorage.getItem(KEY);
+  if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.bills))S={bills:d.bills,paid:d.paid||{},skip:d.skip||{}};}
+}catch(e){}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));$('#warn').innerHTML='';}
+  catch(e){$('#warn').innerHTML='<div class="warn">Veriler bu cihaza kaydedilemedi. Safari\'de özel gezinme kapalı olmalı.</div>';}
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const addM=(m,n)=>{const[y,mo]=m.split('-').map(Number);return ym(new Date(y,mo-1+n,1));};
+const label=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});};
+const monthName=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('tr-TR',{month:'long'});};
+const itemsFor=m=>S.bills.filter(b=>b.start<=m&&(!b.end||m<=b.end)&&!S.skip[m+'|'+b.id]);
+const isPaid=(m,id)=>!!S.paid[m+'|'+id];
+
+let tab='plan',ctx=null,mode='every';
+
+function card(m){
+  const its=itemsFor(m),total=its.length,n=its.filter(b=>isPaid(m,b.id)).length;
+  const sorted=[...its.filter(b=>!isPaid(m,b.id)),...its.filter(b=>isPaid(m,b.id))];
+  let h='<section class="month'+(total&&n===total?' done':'')+'"><div class="mh"><span>'+esc(label(m))+'</span><span class="cnt">'+n+'/'+total+'</span></div>';
+  if(!total)h+='<div class="none">Bu ay için fatura yok</div>';
+  h+=sorted.map(b=>{
+    const p=isPaid(m,b.id);
+    return '<div class="row'+(p?' paid':'')+'"><button class="main" data-a="t" data-m="'+m+'" data-id="'+b.id+'" role="checkbox" aria-checked="'+p+'"><span class="chk">'+CHECK+'</span><span class="txt"><span class="nm">'+esc(b.name)+'</span>'+(b.once?'<span class="sub">Tek seferlik</span>':'')+'</span></button><button class="dots" data-a="m" data-m="'+m+'" data-id="'+b.id+'" aria-label="'+esc(b.name)+' seçenekleri">'+DOTS+'</button></div>';
+  }).join('');
+  return h+'</section>';
+}
+
+function render(){
+  const cur=ym(new Date());
+  $('#t-plan').classList.toggle('on',tab==='plan');
+  $('#t-past').classList.toggle('on',tab==='past');
+  $('#title').textContent=tab==='plan'?'Ödeme Planı':'Geçmiş Aylar';
+  let h='';
+  if(tab==='plan'){
+    if(!S.bills.length)h='<div class="empty">Henüz fatura yok.<br>Alttaki + düğmesiyle ilk faturanı ekle.</div>';
+    else h=[cur,addM(cur,1),addM(cur,2)].filter((m,i)=>i===0||itemsFor(m).length).map(card).join('');
+  }else{
+    const ms=[];
+    if(S.bills.length){
+      let m=S.bills.map(b=>b.start).sort()[0];
+      while(m<cur){if(itemsFor(m).length)ms.push(m);m=addM(m,1);}
+    }
+    h=ms.length?ms.reverse().map(card).join(''):'<div class="empty">Geçmiş aylar burada görünecek.</div>';
+  }
+  $('#list').innerHTML=h;
+}
+
+function openSheet(html){
+  $('#sheet').innerHTML=html;
+  $('#ov').classList.add('on');$('#sheet').classList.add('on');
+}
+function closeSheet(){$('#ov').classList.remove('on');$('#sheet').classList.remove('on');ctx=null;}
+
+function removeBill(id){
+  S.bills=S.bills.filter(b=>b.id!==id);
+  for(const k of Object.keys(S.paid))if(k.endsWith('|'+id))delete S.paid[k];
+  for(const k of Object.keys(S.skip))if(k.endsWith('|'+id))delete S.skip[k];
+}
+
+function openAdd(){
+  mode='every';
+  openSheet('<h3>Fatura ekle</h3><input class="t" id="nm" placeholder="Örn. Elektrik" maxlength="40" autocomplete="off"><div class="seg"><button data-a="mode" data-v="every" class="on">Her ay</button><button data-a="mode" data-v="once">Sadece bu ay</button></div><button class="btn" id="sv" data-a="save" disabled>Ekle</button><button class="btn sec" data-a="close">Vazgeç</button>');
+  const i=$('#nm');if(i)i.focus();
+}
+function openMenu(m,id){
+  const b=S.bills.find(x=>x.id===id);if(!b)return;
+  ctx={m,id};
+  let h='<h3>'+esc(b.name)+'</h3>';
+  if(b.once)h+='<button class="btn bad" data-a="del">Sil</button>';
+  else h+='<button class="btn sec" data-a="skip">Sadece '+esc(monthName(m))+' ayından sil</button><button class="btn bad" data-a="end">Bundan sonrası için sil</button><div class="note">Geçmiş aylardaki kayıtlar kalır.</div>';
+  openSheet(h+'<button class="btn sec" data-a="close">Vazgeç</button>');
+}
+function openGear(){
+  openSheet('<h3>Yedek</h3><div class="note">Veriler yalnızca bu telefonda, bu uygulamanın içinde tutulur. Telefonu değiştirmeden ya da Safari verilerini silmeden önce yedek al.</div><button class="btn" data-a="export">Yedeği kaydet</button><button class="btn sec" data-a="import">Yedekten geri yükle</button><button class="btn sec" data-a="close">Kapat</button>');
+}
+
+async function doExport(){
+  const json=JSON.stringify({app:'fatura-takibi',v:1,data:S});
+  const name='fatura-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+  try{
+    const f=new File([json],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});closeSheet();return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  closeSheet();
+}
+$('#file').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()).data;
+    if(!d||!Array.isArray(d.bills)||typeof d.paid!=='object')throw 0;
+    if(!confirm('Mevcut veriler silinip yedekteki verilerle değiştirilecek. Devam edilsin mi?'))return;
+    S={bills:d.bills,paid:d.paid||{},skip:d.skip||{}};
+    save();closeSheet();render();
+  }catch(err){alert('Bu dosya geçerli bir yedek değil.');}
+});
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='nm')$('#sv').disabled=!e.target.value.trim();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='nm'){const s=$('#sv');if(s&&!s.disabled)s.click();}
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,d=el.dataset;
+  if(a==='t'){const k=d.m+'|'+d.id;if(S.paid[k])delete S.paid[k];else S.paid[k]=1;save();render();}
+  else if(a==='m')openMenu(d.m,d.id);
+  else if(a==='tab'){tab=d.v;render();window.scrollTo(0,0);}
+  else if(a==='add')openAdd();
+  else if(a==='gear')openGear();
+  else if(a==='close')closeSheet();
+  else if(a==='mode'){mode=d.v;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b===el));}
+  else if(a==='save'){
+    const name=$('#nm').value.trim();if(!name)return;
+    const cur=ym(new Date());
+    S.bills.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,start:cur,end:mode==='once'?cur:null,once:mode==='once'});
+    save();closeSheet();tab='plan';render();
+  }
+  else if(a==='skip'&&ctx){S.skip[ctx.m+'|'+ctx.id]=1;delete S.paid[ctx.m+'|'+ctx.id];save();closeSheet();render();}
+  else if(a==='del'&&ctx){removeBill(ctx.id);save();closeSheet();render();}
+  else if(a==='end'&&ctx){
+    const b=S.bills.find(x=>x.id===ctx.id);
+    if(b){b.end=isPaid(ctx.m,b.id)?ctx.m:addM(ctx.m,-1);if(b.end<b.start)removeBill(b.id);}
+    save();closeSheet();render();
+  }
+  else if(a==='export')doExport();
+  else if(a==='import')$('#file').click();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+})();
+</script>
+</body>
+</html>
